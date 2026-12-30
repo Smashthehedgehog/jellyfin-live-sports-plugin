@@ -1,0 +1,36 @@
+# A throwaway Jellyfin 12.4 with the plugin and demo games, for trying things before they reach the homelab.
+#   docker compose -f tests/local/docker-compose.yml up --build
+name: sports-center-local
+services:
+  jellyfin:
+    build: { context: ../.., dockerfile: tests/local/Dockerfile, target: jellyfin }
+    environment:
+      PUID: 1000
+      PGID: 1000
+      DEMO_HOST: ${DEMO_HOST:-localhost}
+    ports: ["${JELLYFIN_PORT:-8096}:8096"]
+    volumes: [config:/config]
+    # Otherwise the first refresh finds no games, and the next one is five minutes away.
+    depends_on: { demo: { condition: service_healthy } }
+
+  # Invented games with generated test-pattern video.
+  demo:
+    build: { context: ../.., dockerfile: tests/local/Dockerfile, target: demo }
+    command: ["python3", "-u", "/fixture_server.py", "http://${DEMO_HOST:-localhost}:9977", "/tmp/demo"]
+    ports: ["9977:9977"]
+    healthcheck: { test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:9977/feed.json"], interval: 2s, retries: 60 }
+
+  setup:
+    build: { context: ../.., dockerfile: tests/local/Dockerfile, target: demo }
+    command: ["python3", "-u", "/setup.py", "http://jellyfin:8096"]
+    depends_on: [jellyfin]
+
+  # docker compose -f tests/local/docker-compose.yml run --rm --build check <url> [adapter] [--allow host,host]
+  check:
+    profiles: [check]
+    build: { context: ../.., dockerfile: deployment/Dockerfile.backend }
+    entrypoint: ["dotnet", "SportsCenter.Api.dll", "check"]
+    healthcheck: { disable: true }
+
+volumes:
+  config:

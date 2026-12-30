@@ -1,0 +1,5 @@
+{"events":[
+ {"title":"","sport":"Hockey","league":"Test League","homeTeam":"Pine Owls","awayTeam":"Coast Seals","startTime":"2026-01-10T19:00:00-06:00","status":"In Progress","score":"2-1","playbackUrl":"https://feed.test/s/1.mpd"},
+ {"homeTeam":"Pine Owls","awayTeam":"Coast Seals","startTime":"2026-01-11T01:00:00Z","status":"live"},
+ {"title":"Main card","sport":null,"homeTeam":null,"awayTeam":null,"startTime":"2026-01-12T01:00:00Z","status":"scheduled","eventUrl":"file:///etc/passwd"}
+]}

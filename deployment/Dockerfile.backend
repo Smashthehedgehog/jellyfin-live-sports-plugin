@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+COPY Directory.Build.props ./
+COPY backend/SportsCenter.Core backend/SportsCenter.Core
+COPY backend/SportsCenter.Sources backend/SportsCenter.Sources
+COPY backend/SportsCenter.Api backend/SportsCenter.Api
+RUN dotnet publish backend/SportsCenter.Api -c Release -o /out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+WORKDIR /app
+COPY --from=build /out .
+RUN mkdir data && chown app data
+USER app
+ENV DATA_DIR=/app/data SOURCES_FILE=/app/config/sports-sources.json
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s CMD wget -qO- http://127.0.0.1:8080/api/sports/health || exit 1
+ENTRYPOINT ["dotnet", "SportsCenter.Api.dll"]

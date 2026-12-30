@@ -1,0 +1,32 @@
+# The optional standalone version. Not needed when the Jellyfin plugin is installed.
+# Run from the repository root:  docker compose -f deployment/docker-compose.yml up -d --build
+name: sports-center
+services:
+  sports-center:
+    build: { context: .., dockerfile: deployment/Dockerfile.backend }
+    restart: unless-stopped
+    environment:
+      # Umbrel's Jellyfin container. Use http://<server ip>:<port> if yours is elsewhere.
+      JELLYFIN_URL: ${JELLYFIN_URL:-http://jellyfin_server_1:8096}
+    volumes:
+      - sports-data:/app/data
+      - ../config:/app/config:ro
+    networks: [default, umbrel]
+
+  sports-center-web:
+    build: { context: .., dockerfile: deployment/Dockerfile.frontend }
+    restart: unless-stopped
+    depends_on: [sports-center]
+    environment:
+      JELLYFIN_URL: ${JELLYFIN_URL:-http://jellyfin_server_1:8096}
+    ports:
+      - "${SPORTS_PORT:-8085}:80"
+    networks: [default, umbrel]
+
+volumes:
+  sports-data:
+
+networks:
+  umbrel:
+    external: true
+    name: ${UMBREL_NETWORK:-umbrel_main_network}

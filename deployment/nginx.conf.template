@@ -1,0 +1,27 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    absolute_redirect off;
+    # Docker's DNS. Looking names up per request lets this start before, or outlive a restart of, the other containers.
+    resolver 127.0.0.11 valid=30s;
+    set $api http://sports-center:8080;
+    set $jellyfin ${JELLYFIN_URL};
+
+    location = / { return 302 /SportsCenter/; }
+
+    location /SportsCenter/ {
+        # Keep in step with WebAppController.cs.
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; connect-src 'self' https: http:; media-src https: http: blob:; worker-src blob:; frame-src https: http:; object-src 'none'; base-uri 'none'";
+        add_header X-Content-Type-Options nosniff;
+        add_header Cache-Control no-cache;
+        try_files $uri $uri/index.html =404;
+    }
+
+    location /api/sports/ { proxy_pass $api; }
+
+    # Sign-in goes straight to Jellyfin. Nothing else of Jellyfin's is exposed here.
+    location = /Users/AuthenticateByName {
+        proxy_pass $jellyfin;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "refreshIntervalMinutes": 5,
+  "enableLiveGames": true,
+  "enableUpcomingGames": true,
+  "sources": [
+    { "name": "Primary", "baseUrl": "", "adapter": "schema-org", "enabled": true, "allowedHosts": [] },
+    { "name": "Fallback 1", "baseUrl": "", "adapter": "schema-org", "enabled": true, "allowedHosts": [] },
+    { "name": "Fallback 2", "baseUrl": "", "adapter": "schema-org", "enabled": true, "allowedHosts": [] }
+  ]
+}

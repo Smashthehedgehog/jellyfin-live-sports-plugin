@@ -1,0 +1,207 @@
+/*
+ * Must work in Chromium 68 (2020 LG TVs). Not available there: flex gap, aspect-ratio, inset, clamp()/min()/max(),
+ * :focus-visible, :is(), backdrop-filter, or display: grid on a <button>. Grid gap is fine.
+ */
+:root {
+  --ground: #15171a;
+  --surface: #202328;
+  --raised: #2c3037;
+  --text: #f4f2ed;
+  --quiet: #adb1b8;
+  --live: #ff5330;
+  --menu: 5.5rem;
+  --edge: 2.25rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--ground); font-size: 16px; }
+html.tv { font-size: 26px; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 1rem/1.45 Barlow, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, .card-name, .crest-initials, .matchup-middle { font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 600; }
+h1 { margin: 0 0 1rem; font-size: 2.25rem; line-height: 1.05; }
+h2 { margin: 0 0 .75rem; font-size: 1.5rem; line-height: 1.15; }
+p { margin: 0 0 .75rem; max-width: 42rem; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+section { margin-bottom: 2.25rem; }
+.quiet { color: var(--quiet); }
+.icon { width: 1.5rem; height: 1.5rem; flex: none; }
+
+/* One focus style everywhere: a white ring with a dark gap, readable from a sofa. Hidden for mouse users only. */
+:focus { outline: none; }
+.keys :focus, .tv :focus, .embedded :focus { box-shadow: 0 0 0 .1875rem var(--ground), 0 0 0 .4375rem #fff; }
+.keys a:focus, .tv a:focus, .embedded a:focus,
+.keys button:focus, .tv button:focus, .embedded button:focus { position: relative; z-index: 3; }
+.embedded main { min-height: 100vh; }
+
+/* Menu */
+nav {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 2; width: var(--menu);
+  display: grid; align-content: center; grid-gap: .375rem; padding: .5rem;
+  background: #1b1d21;
+}
+nav a {
+  display: grid; justify-items: center; grid-gap: .2rem; padding: .6rem 0; border-radius: .6rem;
+  color: var(--quiet); font-size: .75rem; text-decoration: none;
+}
+nav a:hover { color: var(--text); }
+nav a[aria-current] { color: var(--text); background: var(--raised); }
+nav a[aria-current] .icon { color: var(--live); }
+
+main { margin-left: var(--menu); padding: var(--edge); }
+
+/* Lead game */
+.lead {
+  position: relative; overflow: hidden; border-radius: 1rem; min-height: 19rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-gap: 2rem; align-items: end; padding: 2rem;
+}
+.lead::before, .card-art::after, .player-idle::before {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(to top, rgba(15, 16, 19, .82), rgba(15, 16, 19, .12));
+}
+.lead .venue { z-index: -1; }
+.lead { z-index: 0; }
+.lead-text { position: relative; }
+.lead-text p:last-of-type { margin-bottom: 1.1rem; }
+.lead h1 { font-size: 3.25rem; margin-bottom: .75rem; }
+.lead .matchup { position: relative; align-self: center; font-size: 1.6rem; padding: 0 2rem; }
+.venue { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+.button {
+  display: inline-block; padding: .7rem 1.4rem; border: 0; border-radius: .6rem;
+  background: var(--text); color: #15171a; font-weight: 600; text-decoration: none;
+}
+.button:hover { background: #fff; }
+.button:disabled { opacity: .6; }
+.button-quiet { background: var(--raised); color: var(--text); }
+.button-quiet:hover { background: #3a3f48; }
+
+/* Sport links */
+.chips { display: flex; flex-wrap: wrap; margin: 0 -.3rem 1.75rem; }
+.chip {
+  display: inline-flex; align-items: center; margin: .3rem;
+  min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: .6rem; background: var(--raised);
+  font-weight: 600; text-decoration: none;
+}
+.chip:hover { background: #3a3f48; }
+.chip[aria-pressed='true'] .icon { color: var(--live); }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); grid-gap: 1.5rem 1.25rem; }
+.cards-row {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 17rem; justify-content: start;
+  /* Padding keeps the focus ring from being clipped by the scroller. */
+  overflow-x: auto; padding: .5rem; margin: -.5rem; scrollbar-width: thin; scrollbar-color: var(--raised) transparent;
+}
+.card { display: block; min-width: 0; border-radius: .8rem; text-decoration: none; }
+.card-art { position: relative; display: block; overflow: hidden; border-radius: .8rem; padding-top: 56.25%; }
+.card-art .matchup { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; padding-bottom: 1rem; }
+.card-art .badge { position: absolute; z-index: 1; left: .6rem; bottom: .6rem; }
+.card:hover .card-art::after { opacity: .6; }
+.card-name { display: block; padding: .6rem .15rem 0; font-size: 1.25rem; line-height: 1.2; }
+.card-name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-meta { display: block; padding: .15rem .15rem .4rem; color: var(--quiet); font-size: .875rem; }
+
+.matchup { display: grid; grid-template-columns: auto auto auto; grid-gap: .8em; align-items: center; justify-content: center; }
+.crest { width: 3.5em; height: 3.5em; object-fit: contain; }
+.crest-initials {
+  display: grid; place-items: center; border-radius: 50%; background: rgba(15, 16, 19, .6);
+  border: .125rem solid rgba(255, 255, 255, .55); letter-spacing: .02em;
+}
+.crest-initials { font-size: 1.15em; width: 3.05em; height: 3.05em; }
+.matchup-middle { font-size: 1.5em; white-space: nowrap; }
+
+.badge { display: inline-block; padding: .1rem .5rem; border-radius: .3rem; background: rgba(15, 16, 19, .8); font-size: .8125rem; font-weight: 600; }
+.badge-live, .badge-halftime, .badge-paused { background: var(--live); color: #190500; }
+.badge-upcoming { background: var(--text); color: #15171a; }
+
+/* Game screen */
+.watching { padding: 0; }
+.player { position: relative; width: 100%; height: 56.25vw; max-height: 82vh; background: #000; overflow: hidden; }
+.tv .player { height: 100vh; max-height: none; }
+.player video, .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player:fullscreen { height: 100%; max-height: none; }
+.player-idle { z-index: 0; display: grid; align-content: center; justify-items: center; grid-gap: 1.75rem; padding: 4.5rem 1.5rem 1.5rem; text-align: center; }
+.player-idle .venue, .player-idle::before { z-index: -1; }
+.player-idle .matchup { font-size: 1.5rem; }
+.player-idle p { font-size: 1.25rem; }
+.player-message {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; align-content: center; justify-items: center;
+  padding: 1.5rem; background: rgba(15, 16, 19, .85); text-align: center; font-size: 1.125rem;
+}
+.controls {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-gap: .75rem; align-items: center;
+  grid-template-columns: auto auto auto 7rem minmax(0, 1fr) auto; padding: 3rem 1.25rem 1.25rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, .85), rgba(0, 0, 0, 0)); transition: opacity .2s;
+}
+.asleep { cursor: none; }
+.asleep .controls { opacity: 0; }
+.controls-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.control {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  min-width: 3rem; min-height: 3rem; padding: 0 .75rem; border: 0; border-radius: .6rem; background: rgba(44, 48, 55, .9); font-weight: 600;
+}
+.icon + span { margin-left: .4rem; }
+nav .icon + span { margin-left: 0; }
+.control:hover { background: #3a3f48; }
+.control:disabled { opacity: .4; cursor: default; }
+.embed-back { position: absolute; top: 1.25rem; left: 1.25rem; z-index: 1; }
+input[type='range'] { width: 100%; height: 2rem; margin: 0; accent-color: var(--text); border-radius: .4rem; }
+.spinner {
+  position: absolute; top: 50%; left: 50%; width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem;
+  border: .3rem solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.details { padding: 1.75rem var(--edge) 0; }
+
+/* Search, settings, sign-in */
+.search, .sign-in input {
+  width: 100%; min-height: 3.25rem; padding: 0 1rem; border: .0625rem solid #6d737d; border-radius: .6rem; background: var(--surface);
+}
+.search { display: block; max-width: 36rem; margin-bottom: 2rem; font-size: 1.125rem; }
+::placeholder { color: var(--quiet); opacity: 1; }
+.empty { font-size: 1.125rem; color: var(--quiet); }
+.offline { padding: .75rem 1rem; border-radius: .6rem; background: var(--raised); }
+.watching .offline { margin: .75rem; }
+.sources { max-width: 42rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.sources li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); grid-gap: 1rem; padding: .85rem 0; border-bottom: .0625rem solid var(--raised); }
+.sign-in { display: grid; place-items: center; min-height: 100vh; margin: 0; }
+.sign-in form { width: 100%; max-width: 24rem; }
+.sign-in label { display: block; margin-bottom: 1rem; }
+.sign-in input { display: block; margin-top: .3rem; }
+
+/* Phones: the menu moves to the bottom edge. */
+@media (max-width: 700px) {
+  :root { --edge: 1rem; --menu: 0rem; }
+  nav {
+    top: auto; right: 0; width: auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-gap: 0;
+    padding: .25rem .25rem calc(.25rem + env(safe-area-inset-bottom, 0px));
+  }
+  nav a { font-size: .625rem; padding: .45rem 0; white-space: nowrap; }
+  main { padding-bottom: 6rem; }
+  .watching { padding: 0 0 6rem; }
+  .lead { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; min-height: 0; }
+  .lead h1 { font-size: 2.25rem; }
+  .lead .matchup { order: -1; padding: 1rem 0 0; font-size: 1.25rem; }
+  .cards-row { grid-auto-columns: 15rem; }
+  .player { min-height: 15rem; }
+  .controls { grid-template-columns: auto auto auto minmax(0, 1fr) auto; padding: 2rem .75rem .75rem; grid-gap: .5rem; }
+  .controls-title { display: none; }
+}
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .player { height: 100vh; max-height: none; min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}

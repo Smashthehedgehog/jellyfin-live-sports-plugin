@@ -1,0 +1,81 @@
+<div id="SportsCenterConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+  <div data-role="content">
+    <div class="content-primary">
+      <h1>Sports Center</h1>
+      <p>To show Sports Center as a tab or menu entry inside Jellyfin, see "Add it to Jellyfin's navigation" in the README.</p>
+      <p><a id="scOpen" is="emby-linkbutton" class="raised" target="_blank">Open Sports Center</a></p>
+      <form id="scForm">
+        <p>The primary is always tried first. A fallback is used only when the ones above it fail or list no games.
+          Leave every address empty to use the ones built into the plugin.</p>
+        <div id="scSources"></div>
+        <div class="inputContainer">
+          <input id="scInterval" is="emby-input" type="number" min="1" max="1440" required label="Minutes between refreshes" />
+        </div>
+        <label class="emby-checkbox-label"><input id="scLive" type="checkbox" is="emby-checkbox" /><span>Show live games</span></label>
+        <label class="emby-checkbox-label"><input id="scUpcoming" type="checkbox" is="emby-checkbox" /><span>Show upcoming games</span></label>
+        <br />
+        <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+      </form>
+    </div>
+  </div>
+  <script type="text/javascript">
+    (function () {
+      var id = '6d1f3b0e-52a7-4f0c-9b7e-3c8a41d2e975';
+      var names = ['Primary', 'Fallback 1', 'Fallback 2'];
+      var page = document.querySelector('#SportsCenterConfigPage');
+      var get = function (selector) { return page.querySelector(selector); };
+      var field = function (index, name) { return get('#sc' + name + index); };
+
+      get('#scOpen').href = ApiClient.getUrl('SportsCenter/');
+      get('#scSources').innerHTML = names.map(function (name, i) {
+        return '<fieldset class="verticalSection"><legend><h2>' + name + '</h2></legend>'
+          + '<div class="inputContainer"><input id="scUrl' + i + '" is="emby-input" type="url" label="Website address (https)" /></div>'
+          + '<div class="selectContainer"><select id="scAdapter' + i + '" is="emby-select" label="How to read it">'
+          + '<option value="schema-org">Website with schema.org event data</option>'
+          + '<option value="json-feed">Sports Center JSON feed</option></select></div>'
+          + '<div class="inputContainer"><input id="scHosts' + i + '" is="emby-input" type="text" label="Extra allowed hosts" />'
+          + '<div class="fieldDescription">Comma separated. Add the host its video comes from if that differs from the website.</div></div>'
+          + '<label class="emby-checkbox-label"><input id="scPrivate' + i + '" type="checkbox" is="emby-checkbox" />'
+          + '<span>This is my own feed on my home network (allows http and private addresses)</span></label></fieldset>';
+      }).join('');
+
+      page.addEventListener('pageshow', function () {
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(id).then(function (config) {
+          names.forEach(function (_, i) {
+            var source = config.Sources[i] || {};
+            field(i, 'Url').value = source.BaseUrl || '';
+            field(i, 'Adapter').value = source.Adapter || 'schema-org';
+            field(i, 'Hosts').value = (source.AllowedHosts || []).join(', ');
+            field(i, 'Private').checked = !!source.AllowPrivateNetwork;
+          });
+          get('#scInterval').value = config.RefreshIntervalMinutes;
+          get('#scLive').checked = config.EnableLiveGames;
+          get('#scUpcoming').checked = config.EnableUpcomingGames;
+          Dashboard.hideLoadingMsg();
+        });
+      });
+
+      get('#scForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(id).then(function (config) {
+          config.Sources = names.map(function (name, i) {
+            return {
+              Name: name,
+              BaseUrl: field(i, 'Url').value.trim(),
+              Adapter: field(i, 'Adapter').value,
+              Enabled: true,
+              AllowedHosts: field(i, 'Hosts').value.split(',').map(function (h) { return h.trim(); }).filter(Boolean),
+              AllowPrivateNetwork: field(i, 'Private').checked
+            };
+          });
+          config.RefreshIntervalMinutes = parseInt(get('#scInterval').value, 10);
+          config.EnableLiveGames = get('#scLive').checked;
+          config.EnableUpcomingGames = get('#scUpcoming').checked;
+          return ApiClient.updatePluginConfiguration(id, config);
+        }).then(Dashboard.processPluginConfigurationUpdateResult);
+      });
+    })();
+  </script>
+</div>

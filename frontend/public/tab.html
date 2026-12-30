@@ -1,0 +1,13 @@
+<!-- Shows Sports Center inside Jellyfin. Plugin Pages loads this file; for Custom Tabs, paste it as the tab's HTML content. -->
+<style>
+  /* Fixed without a "top", it starts below Jellyfin's header but adds no scrolling. The app then sets its own height. */
+  .sportsCenterFrame { position: fixed; left: 0; width: 100%; height: 80vh; border: 0; }
+</style>
+<iframe
+  class="sportsCenterFrame focusable"
+  src="../SportsCenter/"
+  title="Sports Center"
+  tabindex="0"
+  allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+  allowfullscreen
+></iframe>
